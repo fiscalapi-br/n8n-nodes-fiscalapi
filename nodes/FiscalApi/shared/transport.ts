@@ -454,7 +454,13 @@ export async function sendCarReceipt(
 		throw new NodeOperationError(this.getNode(), 'The file is not a PDF');
 	}
 	requestOptions.body = buffer;
-	requestOptions.headers = { ...(requestOptions.headers ?? {}), 'Content-Type': 'application/pdf' };
+	// Raw bytes, not JSON-encoded; the response is still JSON (Accept below).
+	requestOptions.json = false;
+	requestOptions.headers = {
+		...(requestOptions.headers ?? {}),
+		'Content-Type': 'application/pdf',
+		Accept: 'application/json',
+	};
 	return requestOptions;
 }
 
