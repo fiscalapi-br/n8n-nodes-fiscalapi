@@ -102,7 +102,7 @@ export class FiscalApi implements INodeType {
 					{
 						name: 'Rural Property',
 						value: 'ruralProperty',
-						description: 'Rural properties in SIGEF and CNIR',
+						description: 'Rural properties in SIGEF, CNIR, CAR and ONR',
 					},
 					{
 						name: 'Simples Nacional',
