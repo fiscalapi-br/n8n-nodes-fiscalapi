@@ -227,9 +227,20 @@ export const ruralPropertyDescription: INodeProperties[] = [
 		type: 'number',
 		typeOptions: { minValue: 0, maxValue: 5000 },
 		default: 500,
-		description: 'Radius in meters, from 0 to 5,000',
+		description: 'Radius in meters around the CAR polygon, from 0 to 5,000',
 		displayOptions: {
-			show: { resource, operation: ['getCarSurroundings'], searchMode: ['code', 'point'] },
+			show: { resource, operation: ['getCarSurroundings'], searchMode: ['code'] },
+		},
+	},
+	{
+		displayName: 'Radius (M)',
+		name: 'radius',
+		type: 'number',
+		typeOptions: { minValue: 1, maxValue: 5000 },
+		default: 500,
+		description: 'Radius in meters around the point, from 1 to 5,000',
+		displayOptions: {
+			show: { resource, operation: ['getCarSurroundings'], searchMode: ['point'] },
 		},
 	},
 	{

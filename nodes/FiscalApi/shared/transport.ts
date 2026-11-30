@@ -356,6 +356,18 @@ function readNumber(context: IExecuteSingleFunctions, name: string, label: strin
 	return parsed;
 }
 
+/** Radius in whole meters within [min, 5000]; an expression can bypass the field's minValue. */
+function readRadius(context: IExecuteSingleFunctions, min: number): number {
+	const value = Number(context.getNodeParameter('radius', 500));
+	if (!Number.isInteger(value) || value < min || value > 5000) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`The radius must be a whole number of meters from ${min} to 5,000`,
+		);
+	}
+	return value;
+}
+
 function readText(context: IExecuteSingleFunctions, name: string, label: string): string {
 	const text = String(context.getNodeParameter(name, '') ?? '').trim();
 	if (!text) {
@@ -419,14 +431,14 @@ export async function sendCarSurroundings(
 	if (mode === 'code') {
 		mergeQuery(requestOptions, {
 			codigo: readText(this, 'carCode', 'The CAR code'),
-			raio_m: this.getNodeParameter('radius', 500) as number,
+			raio_m: readRadius(this, 0),
 			...paging,
 		});
 	} else if (mode === 'point') {
 		mergeQuery(requestOptions, {
 			lat: readNumber(this, 'latitude', 'The latitude'),
 			lng: readNumber(this, 'longitude', 'The longitude'),
-			raio_m: this.getNodeParameter('radius', 500) as number,
+			raio_m: readRadius(this, 1),
 			...paging,
 		});
 	} else {
@@ -504,7 +516,7 @@ export async function sendOnrSurroundings(
 	if ((this.getNodeParameter('searchMode') as string) === 'point') {
 		query.lat = readNumber(this, 'latitude', 'The latitude');
 		query.lng = readNumber(this, 'longitude', 'The longitude');
-		query.raio_m = this.getNodeParameter('radius', 500) as number;
+		query.raio_m = readRadius(this, 1);
 	} else {
 		query.bbox = readText(this, 'bbox', 'The bounding box');
 	}
