@@ -53,6 +53,14 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 | Rural Property | Get SIGEF Parcels | `GET /api/consultar-sigef` |
 | Rural Property | Get SIGEF Parcel (by UUID) | `GET /api/consultar-sigef-parcela` |
 | Rural Property | Get CNIR Properties | `GET /api/consultar-cnir` |
+| Rural Property | Get CAR Property | `GET /api/consultar-car-imovel` |
+| Rural Property | Get CAR Surroundings | `GET` or `POST /api/consultar-car-entorno` |
+| Rural Property | Get CAR Statement | `GET /api/consultar-car-demonstrativo` |
+| Rural Property | Get CAR Registrations | `GET /api/consultar-car-matriculas` |
+| Rural Property | Read CAR Receipt | `POST /api/ler-recibo-car` |
+| Rural Property | Get ONR Property | `GET /api/consultar-onr-imovel` |
+| Rural Property | Get ONR Surroundings | `GET /api/consultar-onr-entorno` |
+| Rural Property | Get ONR Jurisdiction | `GET /api/consultar-onr-circunscricao` |
 | Producer Profile | Get | `GET /api/perfil-produtor` |
 
 Each operation returns the JSON response of the API as one item (NFe Monitor → Get Many returns one item per monitored key, NFSe Issuance → Get Many one item per invoice, and Get XML / Get PDF a binary file). The node can also be used as a tool by AI agents.
@@ -72,6 +80,7 @@ Built with `@n8n/node-cli` and n8n nodes API version 1. Targets n8n 1.x and late
 ## Usage
 
 - **Documents.** Choose the document type (CPF, CNPJ or, for state registrations, the IE number) and type the number. Punctuation is accepted.
+- **CAR and ONR.** Each call is one billed query. In *Get CAR Surroundings* choose how to search (CAR code, point, bounding box or polygon); the polygon goes in the request body as `geometria`, and turning off *Include Polygons* returns a lighter response (`geometria_saida=nenhuma`). *Read CAR Receipt* takes the PDF from a binary property (up to 5 MB, must start with `%PDF-`) and sends it as the raw body. Avoid **Retry On Fail** on these operations (the statement, especially, is one query per attempt); a `429` with `LIMITE_DIARIO_*` or `CONSULTAS_SIMULTANEAS` will not clear by retrying. Docs: [CAR](https://docs.fiscalapi.com.br/docs/car/imovel) and [ONR](https://docs.fiscalapi.com.br/docs/onr/imovel).
 - **Source status.** A successful response may include `source_status.status` other than `success` (for example `timeout` when a government service did not answer in time). Check this field before concluding that a document has no record. In "Get in All States", `complete: false` means at least one state failed.
 - **Certificates.** `result.status` is one of `negativa`, `positiva`, `positiva_com_efeitos_de_negativa`, `nao_contribuinte`, `sem_certidao` or `erro`. When available, the certificate PDF comes in `result.pdf_base64`. Use the **Convert to File** node to turn it into a file.
 - **NF-e XML.** Requires the A1 certificate (.pfx/.p12) of a party to the invoice (issuer, recipient, carrier or authorized party) and its password. Load the certificate with **Read/Write Files from Disk** or an HTTP download and keep the default *Binary Property* source, or paste it as Base64. The certificate is not stored by FiscalAPI. You are only charged when the XML is returned.

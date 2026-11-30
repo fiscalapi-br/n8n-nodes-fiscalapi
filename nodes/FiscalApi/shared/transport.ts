@@ -342,3 +342,180 @@ export async function paginateIssuedNfse(
 	} while (cursor && items.length < limit);
 	return items;
 }
+
+// ---------------------------------------------------------------- CAR e ONR
+
+const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
+
+function readNumber(context: IExecuteSingleFunctions, name: string, label: string): number {
+	const value = context.getNodeParameter(name) as number | string;
+	const parsed = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
+	if (value === '' || !Number.isFinite(parsed)) {
+		throw new NodeOperationError(context.getNode(), `${label} must be a number`);
+	}
+	return parsed;
+}
+
+function readText(context: IExecuteSingleFunctions, name: string, label: string): string {
+	const text = String(context.getNodeParameter(name, '') ?? '').trim();
+	if (!text) {
+		throw new NodeOperationError(context.getNode(), `${label} is required`);
+	}
+	return text;
+}
+
+function mergeQuery(requestOptions: IHttpRequestOptions, query: IDataObject): void {
+	requestOptions.qs = { ...((requestOptions.qs as IDataObject) ?? {}), ...query };
+}
+
+/**
+ * Sends the CAR registration code (`codigo`) as a query string parameter.
+ */
+export async function sendCarCode(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	mergeQuery(requestOptions, { codigo: readText(this, 'carCode', 'The CAR code') });
+	return requestOptions;
+}
+
+/**
+ * Builds the CAR surroundings request. By code, point or bounding box it is a
+ * GET with query parameters; by geometry it is a POST with the polygon in the
+ * JSON body (`geometria`).
+ */
+export async function sendCarSurroundings(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const mode = this.getNodeParameter('searchMode') as string;
+	const limit = this.getNodeParameter('pageSize', 200) as number;
+	const page = this.getNodeParameter('page', 1) as number;
+	const output = this.getNodeParameter('includeGeometry', true) as boolean ? 'completa' : 'nenhuma';
+	const paging: IDataObject = { limite: limit, pagina: page, geometria_saida: output };
+
+	if (mode === 'geometry') {
+		const raw = this.getNodeParameter('geometry', '') as unknown;
+		let geometry: unknown = raw;
+		if (typeof raw === 'string') {
+			try {
+				geometry = JSON.parse(raw);
+			} catch {
+				throw new NodeOperationError(this.getNode(), 'The geometry must be valid GeoJSON');
+			}
+		}
+		if (!geometry || typeof geometry !== 'object' || Array.isArray(geometry)) {
+			throw new NodeOperationError(this.getNode(), 'The geometry must be a GeoJSON Polygon or MultiPolygon');
+		}
+		requestOptions.method = 'POST';
+		requestOptions.body = {
+			geometria: geometry as IDataObject,
+			buffer_m: this.getNodeParameter('buffer', 0) as number,
+			...paging,
+		};
+		return requestOptions;
+	}
+
+	if (mode === 'code') {
+		mergeQuery(requestOptions, {
+			codigo: readText(this, 'carCode', 'The CAR code'),
+			raio_m: this.getNodeParameter('radius', 500) as number,
+			...paging,
+		});
+	} else if (mode === 'point') {
+		mergeQuery(requestOptions, {
+			lat: readNumber(this, 'latitude', 'The latitude'),
+			lng: readNumber(this, 'longitude', 'The longitude'),
+			raio_m: this.getNodeParameter('radius', 500) as number,
+			...paging,
+		});
+	} else {
+		mergeQuery(requestOptions, { bbox: readText(this, 'bbox', 'The bounding box'), ...paging });
+	}
+	return requestOptions;
+}
+
+/**
+ * Sends the receipt PDF from a binary property of the input item as the raw
+ * request body (`Content-Type: application/pdf`). Refuses files above 5 MB or
+ * that do not start with `%PDF-` before sending anything.
+ */
+export async function sendCarReceipt(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const binaryPropertyName = this.getNodeParameter('binaryPropertyName') as string;
+	this.helpers.assertBinaryData(binaryPropertyName);
+	const buffer = await this.helpers.getBinaryDataBuffer(binaryPropertyName);
+	if (buffer.length > RECEIPT_MAX_BYTES) {
+		throw new NodeOperationError(this.getNode(), 'The receipt is larger than 5 MB');
+	}
+	if (buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+		throw new NodeOperationError(this.getNode(), 'The file is not a PDF');
+	}
+	requestOptions.body = buffer;
+	requestOptions.headers = { ...(requestOptions.headers ?? {}), 'Content-Type': 'application/pdf' };
+	return requestOptions;
+}
+
+/**
+ * Builds the ONR property lookup: an identifier type plus its value, or the
+ * CNS and registration number for `cns-matricula`.
+ */
+export async function sendOnrProperty(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const type = this.getNodeParameter('onrIdType') as string;
+	if (type === 'cns-matricula') {
+		mergeQuery(requestOptions, {
+			tipo: type,
+			cns: readText(this, 'cns', 'The CNS'),
+			matricula: readText(this, 'registrationNumber', 'The registration number'),
+		});
+	} else {
+		mergeQuery(requestOptions, { tipo: type, valor: readText(this, 'onrValue', 'The identifier') });
+	}
+	return requestOptions;
+}
+
+/**
+ * Builds the ONR surroundings request: a point (with radius) or a bounding box,
+ * the layers and whether to fetch the full polygon of each registration.
+ */
+export async function sendOnrSurroundings(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const layers = (this.getNodeParameter('layers', ['registro', 'sigef']) as string[]) ?? [];
+	if (layers.length === 0) {
+		throw new NodeOperationError(this.getNode(), 'Choose at least one layer');
+	}
+	const query: IDataObject = {
+		camadas: layers.join(','),
+		geometria_precisa: this.getNodeParameter('precisePolygon', false) as boolean,
+	};
+	if ((this.getNodeParameter('searchMode') as string) === 'point') {
+		query.lat = readNumber(this, 'latitude', 'The latitude');
+		query.lng = readNumber(this, 'longitude', 'The longitude');
+		query.raio_m = this.getNodeParameter('radius', 500) as number;
+	} else {
+		query.bbox = readText(this, 'bbox', 'The bounding box');
+	}
+	mergeQuery(requestOptions, query);
+	return requestOptions;
+}
+
+/**
+ * Sends the point (`lat`, `lng`) of the ONR jurisdiction lookup.
+ */
+export async function sendOnrPoint(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	mergeQuery(requestOptions, {
+		lat: readNumber(this, 'latitude', 'The latitude'),
+		lng: readNumber(this, 'longitude', 'The longitude'),
+	});
+	return requestOptions;
+}

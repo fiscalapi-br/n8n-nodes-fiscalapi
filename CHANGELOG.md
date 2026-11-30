@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- Rural Property: 8 new operations for CAR and ONR. CAR: Get CAR Property, Get CAR Surroundings (by CAR code, point, bounding box or polygon), Get CAR Statement, Get CAR Registrations, Read CAR Receipt (PDF from a binary property, up to 5 MB, sent as the raw body). ONR: Get ONR Property, Get ONR Surroundings, Get ONR Jurisdiction. Each call is one billed query; do not turn on **Retry On Fail** for Get CAR Statement.
+
 ## 0.7.0
 
 - New resource: NFSe Issuance (Issue, Get, Get Many with cursor pagination, Cancel, Get XML and Get PDF as binary files). The A1 certificate and the issuing company are registered once through the API; the README shows the setup and how the issuance webhook reuses the NF-e Monitor signature check.
