@@ -28,7 +28,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 |---|---|---|
 | State Registration | Get by State | `GET /api/consultar` |
 | State Registration | Get in All States | `GET /api/consultar-ie-todos` |
-| Company | Get (by CNPJ) | `GET /api/consultar-cnpj` |
+| Company | Get (by CNPJ), with tax regime (Simples, MEI, Lucro Presumido, Lucro Real) | `GET /api/consultar-cnpj` |
 | Certificate | Get State CND | `GET /api/consultar-cnd` |
 | Certificate | Get State CND in All States | `GET /api/consultar-cnd-todos` |
 | Certificate | Get Federal CND | `GET /api/consultar-cnd-federal` |
