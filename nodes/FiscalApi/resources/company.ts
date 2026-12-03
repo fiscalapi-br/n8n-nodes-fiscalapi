@@ -15,7 +15,7 @@ export const companyDescription: INodeProperties[] = [
 				name: 'Get',
 				value: 'get',
 				action: 'Get a company by CNPJ',
-				description: 'Get public registration data of a CNPJ from Receita Federal',
+				description: 'Get public registration data and tax regime (Simples, MEI, Lucro Presumido, Lucro Real) of a CNPJ from Receita Federal',
 				routing: {
 					request: { method: 'GET', url: '/api/consultar-cnpj' },
 				},
