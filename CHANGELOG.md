@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- New resource: IBS/CBS Screening (Screen Producer). Sends the CPF of a rural producer in the request body, with the purpose and, optionally, the name and the producer declaration (JSON), and returns the screening level from 1 to 4 with dated reasons, legal basis, questions to ask the producer and when to check again. Evidence-based screening, not an official registration. Each screening costs 20 credits, plus 1 per company checked in Simples Nacional (up to 3); limits per account: 2,000 a day and 3 at a time. Do not turn on **Retry On Fail**.
+
 ## 0.8.0
 
 - Rural Property: 8 new operations for CAR and ONR. CAR: Get CAR Property, Get CAR Surroundings (by CAR code, point, bounding box or polygon), Get CAR Statement, Get CAR Registrations, Read CAR Receipt (PDF from a binary property, up to 5 MB, sent as the raw body). ONR: Get ONR Property, Get ONR Surroundings, Get ONR Jurisdiction. Each call is one billed query; do not turn on **Retry On Fail** for Get CAR Statement. Read CAR Receipt must be smoke-tested on a real n8n before release (raw PDF body).

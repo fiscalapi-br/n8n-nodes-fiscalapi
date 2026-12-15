@@ -4,6 +4,7 @@ import {
 	companyDescription,
 	cteDescription,
 	difalDescription,
+	ibsCbsScreeningDescription,
 	nfeDescription,
 	nfeMonitorDescription,
 	nfseDescription,
@@ -23,7 +24,7 @@ export class FiscalApi implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Query Brazilian state registrations (IE), CNPJ, tax clearance certificates, NF-e XML, NF-e monitor and rural properties, and issue NFS-e',
+			'Query Brazilian state registrations (IE), CNPJ, tax clearance certificates, NF-e XML, NF-e monitor and rural properties, screen rural producers for IBS/CBS, and issue NFS-e',
 		defaults: {
 			name: 'FiscalAPI',
 		},
@@ -71,6 +72,11 @@ export class FiscalApi implements INodeType {
 						name: 'DIFAL',
 						value: 'difal',
 						description: 'Outbound DIFAL (EC 87/2015) per destination state, with the issuer certificate (beta)',
+					},
+					{
+						name: 'IBS/CBS Screening',
+						value: 'ibsCbsScreening',
+						description: 'IBS/CBS screening of a rural producer by CPF: evidence level from 1 to 4',
 					},
 					{
 						name: 'NFe',
@@ -121,6 +127,7 @@ export class FiscalApi implements INodeType {
 			...companyDescription,
 			...cteDescription,
 			...difalDescription,
+			...ibsCbsScreeningDescription,
 			...nfeDescription,
 			...nfeMonitorDescription,
 			...nfseDescription,
