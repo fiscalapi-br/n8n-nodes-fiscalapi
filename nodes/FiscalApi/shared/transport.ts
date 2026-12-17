@@ -123,6 +123,42 @@ export async function sendDifalBody(
 	return requestOptions;
 }
 
+/**
+ * Builds the JSON body of the IBS/CBS screening of a rural producer: the CPF
+ * (in the body, never in the URL), the purpose and, optionally, the name and
+ * the producer declaration (JSON object with the API field names).
+ */
+export async function sendIbsCbsScreeningBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const cpf = String(this.getNodeParameter('cpf') ?? '').replace(/\D/g, '');
+	if (!cpf) {
+		throw new NodeOperationError(this.getNode(), 'The CPF is required');
+	}
+	const body: IDataObject = { cpf, finalidade: this.getNodeParameter('purpose') as string };
+	const extra = this.getNodeParameter('additionalFields', {}) as IDataObject;
+	const name = String(extra.nome ?? '').trim();
+	if (name) body.nome = name;
+	const raw = extra.declaracao as unknown;
+	if (raw !== undefined && raw !== '') {
+		let declaration: unknown = raw;
+		if (typeof raw === 'string') {
+			try {
+				declaration = JSON.parse(raw);
+			} catch {
+				throw new NodeOperationError(this.getNode(), 'The producer declaration must be valid JSON');
+			}
+		}
+		if (!declaration || typeof declaration !== 'object' || Array.isArray(declaration)) {
+			throw new NodeOperationError(this.getNode(), 'The producer declaration must be a JSON object');
+		}
+		body.declaracao = declaration as IDataObject;
+	}
+	requestOptions.body = body;
+	return requestOptions;
+}
+
 const MONITOR_MAX_KEYS = 1000;
 
 /**

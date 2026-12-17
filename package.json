@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-fiscalapi",
-	"version": "0.8.0",
-	"description": "n8n node for FiscalAPI (Brazil): state registrations (IE), CNPJ, tax clearance certificates, NF-e and CT-e XML, NF-e monitor, NFS-e issuance, outbound DIFAL, SIGEF, CNIR, CAR, ONR and rural producer profile.",
+	"version": "0.9.0",
+	"description": "n8n node for FiscalAPI (Brazil): state registrations (IE), CNPJ, tax clearance certificates, NF-e and CT-e XML, NF-e monitor, NFS-e issuance, outbound DIFAL, SIGEF, CNIR, CAR, ONR, rural producer profile and IBS/CBS screening of rural producers.",
 	"license": "MIT",
 	"homepage": "https://github.com/fiscalapi-br/n8n-nodes-fiscalapi",
 	"keywords": [
@@ -16,7 +16,8 @@
 		"difal",
 		"sigef",
 		"car",
-		"onr"
+		"onr",
+		"ibs-cbs"
 	],
 	"author": {
 		"name": "FiscalAPI",
