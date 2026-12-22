@@ -15,6 +15,7 @@ FiscalAPI is a Brazilian REST API for tax and registration lookups: state regist
 - [Usage](#usage)
 - [Receiving NF-e Monitor notices](#receiving-nf-e-monitor-notices)
 - [Issuing NFS-e](#issuing-nfs-e)
+- [Looking up an NFC-e](#looking-up-an-nfc-e)
 - [Example workflows](#example-workflows)
 - [Resources](#resources)
 
@@ -26,45 +27,47 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operation | Endpoint |
 |---|---|---|
-| State Registration | Get by State | `GET /api/consultar` |
-| State Registration | Get in All States | `GET /api/consultar-ie-todos` |
-| Company | Get (by CNPJ), with tax regime (Simples, MEI, Lucro Presumido, Lucro Real) | `GET /api/consultar-cnpj` |
-| Certificate | Get State CND | `GET /api/consultar-cnd` |
-| Certificate | Get State CND in All States | `GET /api/consultar-cnd-todos` |
-| Certificate | Get Federal CND | `GET /api/consultar-cnd-federal` |
-| Certificate | Get CNDT (Labor Debts) | `GET /api/consultar-cndt` |
-| Certificate | Get FGTS CRF | `GET /api/consultar-crf-fgts` |
-| Certificate | Get All Certificates | `GET /api/certidoes-todas` |
-| CTe | Get XML | `POST /api/consultar-cte-xml` |
-| DIFAL | Get Outbound DIFAL (beta) | `POST /api/consultar-difal-saida` |
-| NFe | Get XML | `POST /api/consultar-nfe-xml` |
-| NFe Monitor | Add Keys | `POST /api/monitor-nfe/chaves` |
-| NFe Monitor | Remove Keys | `POST /api/monitor-nfe/chaves/remover` |
-| NFe Monitor | Get Many | `GET /api/monitor-nfe/chaves` |
-| NFe Monitor | Get | `GET /api/monitor-nfe/chaves/{chave}` |
-| NFS-e | Get (by access key) | `GET /api/consultar-nfse` |
-| NFSe Issuance | Issue | `POST /api/nfse/notas` |
-| NFSe Issuance | Get | `GET /api/nfse/notas/{id}` |
-| NFSe Issuance | Get Many | `GET /api/nfse/notas` |
-| NFSe Issuance | Cancel | `POST /api/nfse/notas/{id}/cancelamento` |
-| NFSe Issuance | Get XML | `GET /api/nfse/notas/{id}/xml` |
-| NFSe Issuance | Get PDF | `GET /api/nfse/notas/{id}/pdf` |
-| Simples Nacional | Get (by CNPJ) | `GET /api/consultar-simples-nacional` |
-| Rural Property | Get SIGEF Parcels | `GET /api/consultar-sigef` |
-| Rural Property | Get SIGEF Parcel (by UUID) | `GET /api/consultar-sigef-parcela` |
-| Rural Property | Get CNIR Properties | `GET /api/consultar-cnir` |
-| Rural Property | Get CAR Property | `GET /api/consultar-car-imovel` |
-| Rural Property | Get CAR Surroundings | `GET` or `POST /api/consultar-car-entorno` |
-| Rural Property | Get CAR Statement | `GET /api/consultar-car-demonstrativo` |
-| Rural Property | Get CAR Registrations | `GET /api/consultar-car-matriculas` |
-| Rural Property | Read CAR Receipt | `POST /api/ler-recibo-car` |
-| Rural Property | Get ONR Property | `GET /api/consultar-onr-imovel` |
-| Rural Property | Get ONR Surroundings | `GET /api/consultar-onr-entorno` |
-| Rural Property | Get ONR Jurisdiction | `GET /api/consultar-onr-circunscricao` |
+| [State Registration](https://fiscalapi.com.br/consulta-inscricao-estadual/) | Get by State | [`GET /api/consultar`](https://docs.fiscalapi.com.br/docs/consulta-ie/consultar-ie) |
+| State Registration | Get in All States | [`GET /api/consultar-ie-todos`](https://docs.fiscalapi.com.br/docs/consulta-ie/consultar-ie-todos) |
+| [Company](https://fiscalapi.com.br/consulta-cnpj/) | Get (by CNPJ), with [tax regime](https://fiscalapi.com.br/consulta-regime-tributario-cnpj/) (Simples, MEI, Lucro Presumido, Lucro Real) | [`GET /api/consultar-cnpj`](https://docs.fiscalapi.com.br/docs/enriquecimento/consultar-cnpj) |
+| Certificate | [Get State CND](https://fiscalapi.com.br/cnd-estadual/) | [`GET /api/consultar-cnd`](https://docs.fiscalapi.com.br/docs/cnd/consultar-cnd) |
+| Certificate | Get State CND in All States | [`GET /api/consultar-cnd-todos`](https://docs.fiscalapi.com.br/docs/cnd/consultar-cnd-todos) |
+| Certificate | [Get Federal CND](https://fiscalapi.com.br/cnd-federal/) | [`GET /api/consultar-cnd-federal`](https://docs.fiscalapi.com.br/docs/certidoes-federais/consultar-cnd-federal) |
+| Certificate | [Get CNDT (Labor Debts)](https://fiscalapi.com.br/cndt/) | [`GET /api/consultar-cndt`](https://docs.fiscalapi.com.br/docs/certidoes-federais/consultar-cndt) |
+| Certificate | [Get FGTS CRF](https://fiscalapi.com.br/crf-fgts/) | [`GET /api/consultar-crf-fgts`](https://docs.fiscalapi.com.br/docs/certidoes-federais/consultar-crf-fgts) |
+| Certificate | [Get All Certificates](https://fiscalapi.com.br/certidoes/) | [`GET /api/certidoes-todas`](https://docs.fiscalapi.com.br/docs/certidoes-federais/certidoes-todas) |
+| [CTe](https://fiscalapi.com.br/cte-por-chave/) | Get XML | [`POST /api/consultar-cte-xml`](https://docs.fiscalapi.com.br/docs/cte/consultar-cte-xml) |
+| [DIFAL](https://fiscalapi.com.br/consulta-difal/) | Get Outbound DIFAL (beta) | [`POST /api/consultar-difal-saida`](https://docs.fiscalapi.com.br/docs/difal/consultar-difal-saida) |
+| [NFe](https://fiscalapi.com.br/nfe-por-chave/) | Get XML | [`POST /api/consultar-nfe-xml`](https://docs.fiscalapi.com.br/docs/nfe/consultar-nfe-chave) |
+| [NFe Monitor](https://fiscalapi.com.br/monitor-nfe/) | Add Keys | [`POST /api/monitor-nfe/chaves`](https://docs.fiscalapi.com.br/docs/monitor-nfe/cadastrar-chaves) |
+| NFe Monitor | Remove Keys | [`POST /api/monitor-nfe/chaves/remover`](https://docs.fiscalapi.com.br/docs/monitor-nfe/remover-chaves) |
+| NFe Monitor | Get Many | [`GET /api/monitor-nfe/chaves`](https://docs.fiscalapi.com.br/docs/monitor-nfe/consultar-chaves) |
+| NFe Monitor | Get | [`GET /api/monitor-nfe/chaves/{chave}`](https://docs.fiscalapi.com.br/docs/monitor-nfe/consultar-chaves) |
+| [NFS-e](https://fiscalapi.com.br/consulta-nfse/) | Get (by access key) | [`GET /api/consultar-nfse`](https://docs.fiscalapi.com.br/docs/nfse/consultar-nfse) |
+| [NFSe Issuance](https://fiscalapi.com.br/emissao-nfse/) | Issue | [`POST /api/nfse/notas`](https://docs.fiscalapi.com.br/docs/emissao-nfse/emitir-nota) |
+| NFSe Issuance | Get | [`GET /api/nfse/notas/{id}`](https://docs.fiscalapi.com.br/docs/emissao-nfse/consultar-notas) |
+| NFSe Issuance | Get Many | [`GET /api/nfse/notas`](https://docs.fiscalapi.com.br/docs/emissao-nfse/consultar-notas) |
+| NFSe Issuance | Cancel | [`POST /api/nfse/notas/{id}/cancelamento`](https://docs.fiscalapi.com.br/docs/emissao-nfse/cancelar-substituir) |
+| NFSe Issuance | Get XML | [`GET /api/nfse/notas/{id}/xml`](https://docs.fiscalapi.com.br/docs/emissao-nfse/consultar-notas) |
+| NFSe Issuance | Get PDF | [`GET /api/nfse/notas/{id}/pdf`](https://docs.fiscalapi.com.br/docs/emissao-nfse/consultar-notas) |
+| [Simples Nacional](https://fiscalapi.com.br/consulta-simples-nacional/) | Get (by CNPJ) | [`GET /api/consultar-simples-nacional`](https://docs.fiscalapi.com.br/docs/enriquecimento/consultar-simples-nacional) |
+| Rural Property | Get SIGEF Parcels | [`GET /api/consultar-sigef`](https://docs.fiscalapi.com.br/docs/sigef/parcelas) |
+| Rural Property | Get SIGEF Parcel (by UUID) | [`GET /api/consultar-sigef-parcela`](https://docs.fiscalapi.com.br/docs/sigef/parcela-por-uuid) |
+| Rural Property | [Get CNIR Properties](https://fiscalapi.com.br/cnir-cafir/) | [`GET /api/consultar-cnir`](https://docs.fiscalapi.com.br/docs/cnir/imoveis-rurais) |
+| Rural Property | [Get CAR Property](https://fiscalapi.com.br/consulta-car/) | [`GET /api/consultar-car-imovel`](https://docs.fiscalapi.com.br/docs/car/imovel) |
+| Rural Property | Get CAR Surroundings | `GET` or [`POST /api/consultar-car-entorno`](https://docs.fiscalapi.com.br/docs/car/entorno) |
+| Rural Property | Get CAR Statement | [`GET /api/consultar-car-demonstrativo`](https://docs.fiscalapi.com.br/docs/car/demonstrativo) |
+| Rural Property | Get CAR Registrations | [`GET /api/consultar-car-matriculas`](https://docs.fiscalapi.com.br/docs/car/matriculas) |
+| Rural Property | Read CAR Receipt | [`POST /api/ler-recibo-car`](https://docs.fiscalapi.com.br/docs/car/recibo) |
+| Rural Property | [Get ONR Property](https://fiscalapi.com.br/consulta-onr/) | [`GET /api/consultar-onr-imovel`](https://docs.fiscalapi.com.br/docs/onr/imovel) |
+| Rural Property | Get ONR Surroundings | [`GET /api/consultar-onr-entorno`](https://docs.fiscalapi.com.br/docs/onr/entorno) |
+| Rural Property | Get ONR Jurisdiction | [`GET /api/consultar-onr-circunscricao`](https://docs.fiscalapi.com.br/docs/onr/circunscricao) |
 | Producer Profile | Get | `GET /api/perfil-produtor` |
-| IBS/CBS Screening | Screen Producer (by CPF, in the body) | `POST /api/triagem-ibs-cbs-produtor` |
+| [IBS/CBS Screening](https://fiscalapi.com.br/triagem-ibs-cbs-produtor-rural/) | Screen Producer (by CPF, in the body) | [`POST /api/triagem-ibs-cbs-produtor`](https://docs.fiscalapi.com.br/docs/triagem-ibs-cbs/produtor-rural) |
 
 Each operation returns the JSON response of the API as one item (NFe Monitor → Get Many returns one item per monitored key, NFSe Issuance → Get Many one item per invoice, and Get XML / Get PDF a binary file). The node can also be used as a tool by AI agents.
+
+Not in the node yet, but available in the API: [NFC-e by access key](https://fiscalapi.com.br/consulta-nfce/) (see [Looking up an NFC-e](#looking-up-an-nfc-e)) and [NF-e XML without a certificate](https://fiscalapi.com.br/xml-nfe-sem-certificado/) ([documentation](https://docs.fiscalapi.com.br/docs/nfe/consultar-nfe-xml-sem-certificado)). Call them with n8n's **HTTP Request** node.
 
 ## Credentials
 
@@ -165,6 +168,33 @@ Then, in the workflow:
 - **Cancel.** Reason and a justification of 15 to 255 characters. The invoice goes to `cancelando`; the result (`cancelada` or `cancelamento_recusado`) comes by webhook or Get.
 
 The issuance webhook uses the same signature scheme as the NF-e Monitor, so the Code node above verifies it too (use the issuance secret). Its body is the invoice plus `evento` (`autorizada`, `rejeitada`, `cancelada`, `substituida` or `cancelamento_recusado`); deduplicate by the `x-fiscalapi-entrega` header + `updated_at`, and filter by `ambiente` (both environments go to the same URL). Fields, presets, IBS/CBS and errors: [issuance documentation](https://docs.fiscalapi.com.br/docs/emissao-nfse/visao-geral).
+
+## Looking up an NFC-e
+
+The NFC-e is the Brazilian electronic consumer receipt (*cupom fiscal eletrônico*, model 65). The API returns it from the 44-digit access key, with no certificate. This package has no operation for it yet, so use the built-in **HTTP Request** node:
+
+1. **Method** `POST`, **URL** `https://api.fiscalapi.com.br/api/consultar-nfce`.
+2. **Authentication**: *Generic Credential Type* > *Header Auth*, with **Name** `X-API-Key` and your API key as **Value**.
+3. Turn on **Send Body** (JSON) and add the field `chave` with `{{ $json.chave }}`.
+4. In **Options**, set **Timeout** to `100000` ms and use **Batching** with 1 item every 2000 ms: the limit is 30 NFC-e queries per minute and 6 at a time per account.
+
+The same request in cURL:
+
+```bash
+curl --max-time 100 -X POST "https://api.fiscalapi.com.br/api/consultar-nfce" \
+  -H "X-API-Key: $FISCALAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"chave":"35261199999999000191650010000000011000000017"}'
+```
+
+The access key above is fictitious: with a [test key](https://docs.fiscalapi.com.br/docs/getting-started/homologacao) (`fapi_test_`) it returns a sample receipt at no cost. Check `status` in the response: with `ok`, `situacao.codigo` is `autorizada` (authorized) or `cancelada` (cancelled), or `desconhecida` when the status could not be checked at that moment, and `nota` brings the issuer, items, total and payments. The other values are `nao_encontrado`, `erro` and `uf_indisponivel`.
+
+| Endpoint | Returns | States | Starter | Pro | Enterprise |
+|---|---|---|---|---|---|
+| [`POST /api/consultar-nfce`](https://docs.fiscalapi.com.br/docs/nfce/consultar-nfce) | Full receipt: issuer, items, totals, payments and status | 24 (AC, ES and RR have the status only) | R$ 0.20 | R$ 0.13 | R$ 0.07 |
+| [`POST /api/consultar-nfce-situacao`](https://docs.fiscalapi.com.br/docs/nfce/consultar-nfce-situacao) | Whether the receipt exists, is authorized or was cancelled | 27 | R$ 0.04 | R$ 0.025 | R$ 0.01 |
+
+Price per receipt found, with plan credits; receipts not found and failures are not charged. Both endpoints generally cover the last 6 months; in SC and PB, the full receipt goes back up to 5 years.
 
 ## Example workflows
 
